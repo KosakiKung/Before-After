@@ -58,7 +58,7 @@ header{background:var(--cd);border-bottom:1px solid var(--ln);padding:14px 16px}
 .sl img{pointer-events:none}
 .sl.moving{opacity:.35}
 .sl.destination{outline:3px solid #009d84;outline-offset:1px}
-.photoPreview{position:fixed;pointer-events:none;z-index:9999;object-fit:cover;border-radius:9px;transform:translate(-50%,-60%) rotate(4deg);box-shadow:0 5px 18px #0005;opacity:.87}
+.photoPreview{position:fixed;pointer-events:none;z-index:9999;object-fit:cover;border-radius:9px;transform:translate(-50%,-90%) rotate(4deg);box-shadow:0 5px 18px #0005;opacity:.87}
 #items .sg {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:7px}
 #items .sl {width:100%;min-width:0;aspect-ratio:4/3;position:relative;border-radius:10px}
 #items .sl.f {background:#131c27}
@@ -67,13 +67,22 @@ header{background:var(--cd);border-bottom:1px solid var(--ln);padding:14px 16px}
 #items .chip {font-size:14px}
 #items .sl:only-child {grid-column:1/-1;max-width:360px;justify-self:center}
 .photoPreview {max-width:128px;max-height:96px;object-fit:contain;background:#131c27}
-.sl.f {touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.grip,.touchHint {display:none}
+.sl.f {touch-action:auto;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+
+.photoTap,.grip {padding:0;border:none;background:transparent;color:inherit;cursor:inherit;-webkit-appearance:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.photoTap {position:absolute;inset:0;width:100%;height:100%}
+.grip,.touchHint,.chooseHint,.choosing .defaultHint {display:none}
+.choosing .chooseHint {display:inline;font-weight:600;color:var(--pri)}
+#items .sl.chosen,#items .sl.ready {outline:3px solid var(--pri);outline-offset:1px}
+#items .sl.chosen .grip svg,#items .sl.ready .grip svg {background:var(--pri)}
+#items .sl.moving {outline:none}
+#items .sl:focus-within {box-shadow:0 0 0 2px var(--pri)}
+#toast {pointer-events:none}
 @media (max-width:899px),(any-pointer:coarse){
   .mouseHint {display:none}
   .touchHint {display:inline}
-  .grip {display:grid;place-items:center;position:absolute;bottom:0;right:0;width:44px;height:44px;touch-action:none;cursor:grab;color:white}
-  .grip svg {pointer-events:none;background:#07192bd9;box-shadow:0 0 0 1px #ffffffaa;border-radius:50%;padding:5px;width:32px;height:32px}
+  .grip {display:grid;place-items:center;position:absolute;bottom:0;right:0;width:48px;height:48px;touch-action:none;cursor:grab;color:white}
+  .grip svg {pointer-events:none;background:#07192bd9;box-shadow:0 0 0 1px #ffffffaa;border-radius:50%;padding:6px;width:36px;height:36px}
   .moving .grip svg {background:var(--pri)}
 }
 @media(max-width:899px){
@@ -158,8 +167,8 @@ const save=()=>put('r:'+day,R);
 async function load(){R=await get('r:'+day)||{building:(await get('bld'))||'อาคาร A',items:[]};let ch=0;R.items.forEach(i=>{const t=(i.name||'').trim();if(t&&t!=='งานใหม่'&&!H.some(h=>h.t===t)){H.push({t,n:i.n});ch=1}});if(ch){put('names',H);fillDL()}render()}
 function itemHTML(it,i){const k=need(it.n);
  const side=(s,l)=>{const c=it[s].slice(0,k).filter(Boolean).length;
-  return `<div class="photoSide" style="margin-top:10px"><div class="r" style="margin:0"><span class="lb">${l}</span><span class="chip ${c>=k?'ok':'wn'}">${c}/${k}</span></div><div class="sg">${Array.from({length:k},(_,j)=>`<button class="sl ${it[s][j]?'f':''}" data-i="${i}" data-k="${s}" data-j="${j}" aria-label="${l} รูปที่ ${j+1}">${it[s][j]?`<img src="${it[s][j]}" alt="" draggable="false"><span class="grip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4"/></svg></span>`:j+1}</button>`).join('')}</div></div>`};
- return `<section class="card"><input class="nm" list="nl" data-i="${i}" value="${esc(it.name)}" aria-label="ชื่องาน"><div class="r"><div class="n"><button data-act="m" data-i="${i}" aria-label="ลดจำนวนคน">−</button><b>${it.n} คน</b><button data-act="p" data-i="${i}" aria-label="เพิ่มจำนวนคน">+</button></div><span class="mut">2 คน = 1 รูป · ใช้ ${k} รูป</span></div>${side('b','Before')}${side('a','After')}${[it.b,it.a].some(row=>row.slice(0,k).some(Boolean))?'<div class="mut" style="margin-top:8px"><span class="mouseHint">ลากรูปเพื่อย้ายหรือสลับช่องในงานนี้ · แตะเพื่อถ่ายใหม่</span><span class="touchHint">ลากปุ่มลูกศรมุมรูปเพื่อสลับช่อง · ปัดบนรูปเพื่อเลื่อนหน้า</span></div>':''}<button class="x" data-act="x" data-i="${i}">ลบงานนี้</button></section>`}
+  return `<div class="photoSide" style="margin-top:10px"><div class="r" style="margin:0"><span class="lb">${l}</span><span class="chip ${c>=k?'ok':'wn'}">${c}/${k}</span></div><div class="sg">${Array.from({length:k},(_,j)=>`<div class="sl ${it[s][j]?'f':''}" data-i="${i}" data-k="${s}" data-j="${j}"><button type="button" class="photoTap" aria-label="${l} รูปที่ ${j+1}">${it[s][j]?`<img src="${it[s][j]}" alt="" draggable="false"></button><button type="button" class="grip" aria-pressed="false" aria-label="สลับ ${l} รูปที่ ${j+1}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4"/></svg>`:j+1}</button></div>`).join('')}</div></div>`};
+ return `<section class="card"><input class="nm" list="nl" data-i="${i}" value="${esc(it.name)}" aria-label="ชื่องาน"><div class="r"><div class="n"><button data-act="m" data-i="${i}" aria-label="ลดจำนวนคน">−</button><b>${it.n} คน</b><button data-act="p" data-i="${i}" aria-label="เพิ่มจำนวนคน">+</button></div><span class="mut">2 คน = 1 รูป · ใช้ ${k} รูป</span></div>${side('b','Before')}${side('a','After')}${[it.b,it.a].some(row=>row.slice(0,k).some(Boolean))?'<div class="mut" style="margin-top:8px"><span class="mouseHint">ลากรูปเพื่อย้ายหรือสลับช่องในงานนี้ · แตะเพื่อถ่ายใหม่</span><span class="touchHint"><span class="defaultHint">ลากลูกศร หรือแตะลูกศรแล้วแตะช่องปลายทาง</span><span class="chooseHint">แตะช่องปลายทาง หรือแตะรูปเดิมเพื่อยกเลิก</span></span></div>':''}<button class="x" data-act="x" data-i="${i}">ลบงานนี้</button></section>`}
 function render(){$('#bld').value=R.building;$('#dl').textContent=thai(day);$('#dp').value=day;$('#mvb').hidden=!R.items.length;
  let w=0,p=0;R.items.forEach(i=>{w+=i.n;p+=need(i.n)});$('#st').textContent=`${R.items.length} งาน · ${w} คน · ${p} รูป/ฝั่ง`;
  $('#items').innerHTML=R.items.map(itemHTML).join('')||'<p class="mut c">ยังไม่มีงาน กด "+ เพิ่มงาน" หรือย้าย After เมื่อวานมาเป็น Before</p>';carry()}
@@ -194,57 +203,139 @@ async function carry(){const y=shift(day,-1),Y=await get('r:'+y),src=Y?Y.items.f
    d.frame=requestAnimationFrame(edgeScroll);
  }
 
- function finish(e,drop=false){
-   const d=drag;
-   if(!d || (e.pointerId!=null && e.pointerId!==d.id))return;
-   if(drop && d.preview)locate(e.clientX,e.clientY);
-   drag=null;
-   if(d.frame)cancelAnimationFrame(d.frame);
-   d.preview?.remove();
-   d.source.classList.remove('moving');
-   d.target?.classList.remove('destination');
-   if(!drop || !d.target || !d.source.isConnected)return;
-   const from=d.source.dataset,to=d.target.dataset,it=R.items[from.i];
+ function swapSlots(source,target){
+   if(!source.isConnected || !target?.isConnected || source===target ||
+      source.dataset.i!==target.dataset.i)return;
+   const from=source.dataset,to=target.dataset,it=R.items[from.i];
    const a=it[from.k],b=it[to.k];
+   if(!a[from.j])return;
    [a[from.j],b[to.j]]=[b[to.j]||null,a[from.j]];
    save();
    render();
  }
- grid.addEventListener('click',e=>{
-   if((blockClick && e.detail) || e.target.closest('.grip')){e.preventDefault();e.stopImmediatePropagation()}
- },true);
- grid.addEventListener('contextmenu',e=>{if(e.target.closest('.sl.f'))e.preventDefault()});
- grid.addEventListener('pointerdown',e=>{
-   if(!e.isPrimary || e.button!==0 || drag)return;
-   blockClick=false;
-   const source=e.target.closest('.sl.f');
-   if(!source)return;
-   const grip=e.target.closest('.grip');
-   if(e.pointerType==='touch' && !grip)return;
-   (grip||source).setPointerCapture(e.pointerId);
-   if(grip)blockClick=true;
-   drag={source,id:e.pointerId,x:e.clientX,y:e.clientY};
- });
- grid.addEventListener('pointermove',e=>{
+ let selected=null;
+ function clearSelection(){
+   if(!selected)return;
+   selected.classList.remove('chosen');
+   selected.querySelector('.grip')?.setAttribute('aria-pressed','false');
+   selected.closest('.card')?.classList.remove('choosing');
+   selected=null;
+ }
+ function choose(slot){
+   const prev=selected;
+   clearSelection();
+   if(!slot || prev===slot)return;
+   if(prev?.isConnected && prev.dataset.i===slot.dataset.i){
+     swapSlots(prev,slot);
+     return;
+   }
+   if(!slot.classList.contains('f'))return;
+   selected=slot;
+   slot.classList.add('chosen');
+   slot.closest('.card').classList.add('choosing');
+   slot.querySelector('.grip').setAttribute('aria-pressed','true');
+ }
+ function finish(point){
    const d=drag;
-   if(!d || e.pointerId!==d.id)return;
+   if(!d)return;
+   if(point && d.preview)locate(point.clientX,point.clientY);
+   drag=null;
+   clearTimeout(d.hold);
+   if(d.frame)cancelAnimationFrame(d.frame);
+   d.preview?.remove();
+   d.source.classList.remove('moving','ready');
+   d.target?.classList.remove('destination');
+   if(point && d.preview)swapSlots(d.source,d.target);
+   else if(point && d.touch && d.active)choose(d.source);
+ }
+ function move(p){
+   const d=drag;
    if(!d.preview){
-     if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;
+     if(Math.hypot(p.clientX-d.x,p.clientY-d.y)<6)return;
+     clearSelection();
      blockClick=true;
      d.preview=d.source.querySelector('img').cloneNode();
      d.preview.className='photoPreview';
-     d.preview.width=d.preview.height=d.source.offsetWidth;
+     d.preview.width=d.source.offsetWidth;
+     d.preview.height=d.source.offsetHeight;
      document.body.append(d.preview);
      d.source.classList.add('moving');
-     if(e.pointerType==='touch')d.frame=requestAnimationFrame(edgeScroll);
+     if(d.touch)d.frame=requestAnimationFrame(edgeScroll);
    }
-   d.px=e.clientX;
-   d.py=e.clientY;
+   d.px=p.clientX;
+   d.py=p.clientY;
    locate(d.px,d.py);
+ }
+ grid.addEventListener('click',e=>{
+   const slot=e.target.closest('.sl');
+   if(selected && !selected.isConnected)clearSelection();
+   if(!slot){clearSelection();return}
+   if(blockClick && e.detail){
+     e.preventDefault();e.stopImmediatePropagation();return;
+   }
+   if(selected || e.target.closest('.grip')){
+     e.preventDefault();e.stopImmediatePropagation();choose(slot);
+   }
+ },true);
+ grid.addEventListener('contextmenu',e=>{if(e.target.closest('.sl.f'))e.preventDefault()});
+ // Use the original Touch identifier throughout. Safari can cancel pointer
+ // capture when scrolling starts or when the finger leaves the handle.
+ grid.addEventListener('touchstart',e=>{
+   blockClick=false;
+   if(e.touches.length!==1){finish();return}
+   const source=e.target.closest('.sl.f');
+   if(!source || drag)return;
+   const p=e.touches[0],active=!!e.target.closest('.grip');
+   const d=drag={source,touch:true,active,id:p.identifier,x:p.clientX,y:p.clientY};
+   if(active){
+     if(e.cancelable)e.preventDefault();
+     source.classList.add('ready');
+   }else{
+     d.hold=setTimeout(()=>{
+       if(drag!==d || !source.isConnected)return;
+       d.active=true;
+       source.classList.add('ready');
+     },350);
+   }
+ },{passive:false});
+ grid.addEventListener('touchmove',e=>{
+   const d=drag;
+   if(!d?.touch)return;
+   const p=e.touches[0];
+   if(e.touches.length!==1 || p.identifier!==d.id || !d.source.isConnected){finish();return}
+   if(!d.active){
+     if(Math.hypot(p.clientX-d.x,p.clientY-d.y)>5)finish();
+     return;
+   }
+   if(e.cancelable)e.preventDefault();
+   move(p);
+ },{passive:false});
+ grid.addEventListener('touchend',e=>{
+   if(!drag?.touch)return;
+   const p=Array.from(e.changedTouches).find(t=>t.identifier===drag.id);
+   if(!p)return;
+   if(drag.active){
+     if(e.cancelable)e.preventDefault();
+     blockClick=true;
+     move(p);
+   }
+   finish(p);
+ },{passive:false});
+ grid.addEventListener('touchcancel',()=>{if(drag?.touch)finish()});
+ grid.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='touch'||!e.isPrimary||e.button!==0||drag)return;
+   blockClick=false;
+   const source=e.target.closest('.sl.f');
+   if(!source)return;
+   e.target.setPointerCapture(e.pointerId);
+   drag={source,id:e.pointerId,x:e.clientX,y:e.clientY};
  });
- grid.addEventListener('pointerup',e=>finish(e,true));
- for(const type of ['pointercancel','lostpointercapture'])grid.addEventListener(type,e=>finish(e));
- window.addEventListener('blur',e=>finish(e));
+ const matches=e=>drag && !drag.touch && e.pointerType!=='touch' && e.pointerId===drag.id;
+ grid.addEventListener('pointermove',e=>{if(matches(e))move(e)});
+ grid.addEventListener('pointerup',e=>{if(matches(e))finish(e)});
+ for(const type of ['pointercancel','lostpointercapture'])grid.addEventListener(type,e=>{if(matches(e))finish()});
+ window.addEventListener('blur',()=>{finish();clearSelection()});
+ window.addEventListener('keydown',e=>{if(e.key==='Escape'){finish();clearSelection()}});
 })();
 $('#items').onclick=e=>{const b=e.target.closest('[data-act],.sl');if(!b)return;const i=+b.dataset.i,it=R.items[i];
  if(b.classList.contains('sl'))return shoot(i,b.dataset.k,+b.dataset.j);const a=b.dataset.act;
