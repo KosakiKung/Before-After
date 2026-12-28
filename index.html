@@ -54,7 +54,7 @@ header{background:var(--cd);border-bottom:1px solid var(--ln);padding:14px 16px}
 #cam #orow{flex-direction:column;align-items:stretch;gap:4px}}
 #toast{position:fixed;left:16px;right:16px;bottom:100px;z-index:9;background:#14212B;color:#fff;padding:12px 14px;border-radius:12px;text-align:center;font-size:14px}.c{text-align:center}
 
-.sl.f{touch-action:none;cursor:grab;user-select:none;-webkit-touch-callout:none}
+
 .sl img{pointer-events:none}
 .sl.moving{opacity:.35}
 .sl.destination{outline:3px solid #009d84;outline-offset:1px}
@@ -67,18 +67,35 @@ header{background:var(--cd);border-bottom:1px solid var(--ln);padding:14px 16px}
 #items .chip {font-size:14px}
 #items .sl:only-child {grid-column:1/-1;max-width:360px;justify-self:center}
 .photoPreview {max-width:128px;max-height:96px;object-fit:contain;background:#131c27}
+.sl.f {touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.grip,.touchHint {display:none}
+@media (max-width:899px),(any-pointer:coarse){
+  .mouseHint {display:none}
+  .touchHint {display:inline}
+  .grip {display:grid;place-items:center;position:absolute;bottom:0;right:0;width:44px;height:44px;touch-action:none;cursor:grab;color:white}
+  .grip svg {pointer-events:none;background:#07192bd9;box-shadow:0 0 0 1px #ffffffaa;border-radius:50%;padding:5px;width:32px;height:32px}
+  .moving .grip svg {background:var(--pri)}
+}
 @media(max-width:899px){
-  main {padding:12px}
-  #items>.card {padding:12px}
-  #items .sg {gap:8px}
-  #items .sl {aspect-ratio:1}
-  #items .sl:only-child {aspect-ratio:4/3}
-  #items .photoSide+.photoSide {border-top:1px solid var(--ln);padding-top:10px}
+  header {padding:8px 12px}
+  #bld {font-size:22px;height:36px}
+  .dt {margin:2px 0 4px}
+  .dt button {height:42px;width:44px}
+  .dw {min-height:42px}
+  .dt b {font-size:17px}
+  main {padding:10px;gap:10px}
+  #items>.card {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;align-items:start;padding:10px}
+  #items .card>.nm,#items .card>.r,#items .card>.mut {grid-column:1/-1}
+  #items .card>.r {margin-top:6px;flex-wrap:wrap}
+  #items .card>.x {grid-column:1/-1;justify-self:end;margin:0;min-height:38px}
+  #items .photoSide .r {gap:2px}
+  #items .sg {grid-template-columns:minmax(0,1fr);gap:8px}
+  #items .sl {aspect-ratio:4/3;max-width:320px;justify-self:center}
+  #items .sl:only-child {max-width:320px}
+  #items .chip {padding:3px 7px;font-size:12px}
+  #items .lb {font-size:15px}
   #co:empty {display:none}
   .bar {padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
-}
-@media(min-width:600px) and (max-width:899px){
-  #items .sg {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (min-width: 900px) {
   header,main,.bar,#toast {max-width:1120px;margin-inline:auto}
@@ -109,7 +126,7 @@ header{background:var(--cd);border-bottom:1px solid var(--ln);padding:14px 16px}
 
 #items .sl.fileOver{outline:3px solid #009d84;outline-offset:2px;background:#d2f6ed;color:#07554b}
 #items .sl.fileOver img{opacity:.45}
-@media(hover:hover) and (pointer:fine){
+@media(min-width:900px) and (hover:hover) and (pointer:fine){
  #items .photoSide .lb::after{content:" · ลากไฟล์รูปมาวางได้";font-size:12px;color:var(--mut);font-weight:400}
 }
 #mv {overflow:auto} #mv .card{margin-block:auto} #mvd{min-width:0;color-scheme:inherit} #mv button:disabled{opacity:.5} #mvb,#mv button{cursor:pointer}
@@ -141,8 +158,8 @@ const save=()=>put('r:'+day,R);
 async function load(){R=await get('r:'+day)||{building:(await get('bld'))||'อาคาร A',items:[]};let ch=0;R.items.forEach(i=>{const t=(i.name||'').trim();if(t&&t!=='งานใหม่'&&!H.some(h=>h.t===t)){H.push({t,n:i.n});ch=1}});if(ch){put('names',H);fillDL()}render()}
 function itemHTML(it,i){const k=need(it.n);
  const side=(s,l)=>{const c=it[s].slice(0,k).filter(Boolean).length;
-  return `<div class="photoSide" style="margin-top:10px"><div class="r" style="margin:0"><span class="lb">${l}</span><span class="chip ${c>=k?'ok':'wn'}">${c}/${k}</span></div><div class="sg">${Array.from({length:k},(_,j)=>`<button class="sl ${it[s][j]?'f':''}" data-i="${i}" data-k="${s}" data-j="${j}" aria-label="${l} รูปที่ ${j+1}">${it[s][j]?`<img src="${it[s][j]}" alt="">`:j+1}</button>`).join('')}</div></div>`};
- return `<section class="card"><input class="nm" list="nl" data-i="${i}" value="${esc(it.name)}" aria-label="ชื่องาน"><div class="r"><div class="n"><button data-act="m" data-i="${i}" aria-label="ลดจำนวนคน">−</button><b>${it.n} คน</b><button data-act="p" data-i="${i}" aria-label="เพิ่มจำนวนคน">+</button></div><span class="mut">2 คน = 1 รูป · ใช้ ${k} รูป</span></div>${side('b','Before')}${side('a','After')}${[it.b,it.a].some(row=>row.slice(0,k).some(Boolean))?'<div class="mut" style="margin-top:8px">ลากรูปเพื่อย้ายหรือสลับช่องในงานนี้ · แตะเพื่อถ่ายใหม่</div>':''}<button class="x" data-act="x" data-i="${i}">ลบงานนี้</button></section>`}
+  return `<div class="photoSide" style="margin-top:10px"><div class="r" style="margin:0"><span class="lb">${l}</span><span class="chip ${c>=k?'ok':'wn'}">${c}/${k}</span></div><div class="sg">${Array.from({length:k},(_,j)=>`<button class="sl ${it[s][j]?'f':''}" data-i="${i}" data-k="${s}" data-j="${j}" aria-label="${l} รูปที่ ${j+1}">${it[s][j]?`<img src="${it[s][j]}" alt="" draggable="false"><span class="grip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4"/></svg></span>`:j+1}</button>`).join('')}</div></div>`};
+ return `<section class="card"><input class="nm" list="nl" data-i="${i}" value="${esc(it.name)}" aria-label="ชื่องาน"><div class="r"><div class="n"><button data-act="m" data-i="${i}" aria-label="ลดจำนวนคน">−</button><b>${it.n} คน</b><button data-act="p" data-i="${i}" aria-label="เพิ่มจำนวนคน">+</button></div><span class="mut">2 คน = 1 รูป · ใช้ ${k} รูป</span></div>${side('b','Before')}${side('a','After')}${[it.b,it.a].some(row=>row.slice(0,k).some(Boolean))?'<div class="mut" style="margin-top:8px"><span class="mouseHint">ลากรูปเพื่อย้ายหรือสลับช่องในงานนี้ · แตะเพื่อถ่ายใหม่</span><span class="touchHint">ลากปุ่มลูกศรมุมรูปเพื่อสลับช่อง · ปัดบนรูปเพื่อเลื่อนหน้า</span></div>':''}<button class="x" data-act="x" data-i="${i}">ลบงานนี้</button></section>`}
 function render(){$('#bld').value=R.building;$('#dl').textContent=thai(day);$('#dp').value=day;$('#mvb').hidden=!R.items.length;
  let w=0,p=0;R.items.forEach(i=>{w+=i.n;p+=need(i.n)});$('#st').textContent=`${R.items.length} งาน · ${w} คน · ${p} รูป/ฝั่ง`;
  $('#items').innerHTML=R.items.map(itemHTML).join('')||'<p class="mut c">ยังไม่มีงาน กด "+ เพิ่มงาน" หรือย้าย After เมื่อวานมาเป็น Before</p>';carry()}
@@ -165,11 +182,24 @@ async function carry(){const y=shift(day,-1),Y=await get('r:'+y),src=Y?Y.items.f
    d.target=slot && slot!==d.source && slot.dataset.i===d.source.dataset.i ? slot:null;
    d.target?.classList.add('destination');
  }
+ function edgeScroll(){
+   const d=drag;
+   if(!d?.preview)return;
+   const bottom=document.querySelector('.bar').getBoundingClientRect().top;
+   const dy=d.py<48 ? -8 : d.py>bottom-40 ? 8 : 0;
+   if(dy){
+     window.scrollBy(0,dy);
+     locate(d.px,d.py);
+   }
+   d.frame=requestAnimationFrame(edgeScroll);
+ }
+
  function finish(e,drop=false){
    const d=drag;
    if(!d || (e.pointerId!=null && e.pointerId!==d.id))return;
    if(drop && d.preview)locate(e.clientX,e.clientY);
    drag=null;
+   if(d.frame)cancelAnimationFrame(d.frame);
    d.preview?.remove();
    d.source.classList.remove('moving');
    d.target?.classList.remove('destination');
@@ -181,7 +211,7 @@ async function carry(){const y=shift(day,-1),Y=await get('r:'+y),src=Y?Y.items.f
    render();
  }
  grid.addEventListener('click',e=>{
-   if(blockClick && e.detail){e.preventDefault();e.stopImmediatePropagation()}
+   if((blockClick && e.detail) || e.target.closest('.grip')){e.preventDefault();e.stopImmediatePropagation()}
  },true);
  grid.addEventListener('contextmenu',e=>{if(e.target.closest('.sl.f'))e.preventDefault()});
  grid.addEventListener('pointerdown',e=>{
@@ -189,7 +219,10 @@ async function carry(){const y=shift(day,-1),Y=await get('r:'+y),src=Y?Y.items.f
    blockClick=false;
    const source=e.target.closest('.sl.f');
    if(!source)return;
-   source.setPointerCapture(e.pointerId);
+   const grip=e.target.closest('.grip');
+   if(e.pointerType==='touch' && !grip)return;
+   (grip||source).setPointerCapture(e.pointerId);
+   if(grip)blockClick=true;
    drag={source,id:e.pointerId,x:e.clientX,y:e.clientY};
  });
  grid.addEventListener('pointermove',e=>{
@@ -203,8 +236,11 @@ async function carry(){const y=shift(day,-1),Y=await get('r:'+y),src=Y?Y.items.f
      d.preview.width=d.preview.height=d.source.offsetWidth;
      document.body.append(d.preview);
      d.source.classList.add('moving');
+     if(e.pointerType==='touch')d.frame=requestAnimationFrame(edgeScroll);
    }
-   locate(e.clientX,e.clientY);
+   d.px=e.clientX;
+   d.py=e.clientY;
+   locate(d.px,d.py);
  });
  grid.addEventListener('pointerup',e=>finish(e,true));
  for(const type of ['pointercancel','lostpointercapture'])grid.addEventListener(type,e=>finish(e));
