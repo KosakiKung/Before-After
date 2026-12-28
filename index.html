@@ -59,15 +59,69 @@ header{background:var(--cd);border-bottom:1px solid var(--ln);padding:14px 16px}
 .sl.moving{opacity:.35}
 .sl.destination{outline:3px solid #009d84;outline-offset:1px}
 .photoPreview{position:fixed;pointer-events:none;z-index:9999;object-fit:cover;border-radius:9px;transform:translate(-50%,-60%) rotate(4deg);box-shadow:0 5px 18px #0005;opacity:.87}
+#items .sg {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:7px}
+#items .sl {width:100%;min-width:0;aspect-ratio:4/3;position:relative;border-radius:10px}
+#items .sl.f {background:#131c27}
+#items .sl img {position:absolute;inset:0;object-fit:contain}
+#items .lb {font-size:16px;color:var(--ink)}
+#items .chip {font-size:14px}
+#items .sl:only-child {grid-column:1/-1;max-width:360px;justify-self:center}
+.photoPreview {max-width:128px;max-height:96px;object-fit:contain;background:#131c27}
+@media(max-width:899px){
+  main {padding:12px}
+  #items>.card {padding:12px}
+  #items .sg {gap:8px}
+  #items .sl {aspect-ratio:1}
+  #items .sl:only-child {aspect-ratio:4/3}
+  #items .photoSide+.photoSide {border-top:1px solid var(--ln);padding-top:10px}
+  #co:empty {display:none}
+  .bar {padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+}
+@media(min-width:600px) and (max-width:899px){
+  #items .sg {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width: 900px) {
+  header,main,.bar,#toast {max-width:1120px;margin-inline:auto}
+  header {display:grid;grid-template-columns:1fr auto;align-items:center;padding:10px 16px;border-radius:0 0 14px 14px}
+  #bld {font-size:21px;height:32px;min-width:0}
+  .dt {grid-column:2;grid-row:1/3;gap:8px;margin:0}
+  .dt b,.n b {font-size:16px}
+  .dt button,.n button {width:36px;height:36px;border-radius:9px}
+  .dw {min-height:36px}
+  main {padding-block:12px;gap:10px}
+  #co:empty {display:none}
+  #items>.card {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;align-items:center;padding:12px 16px}
+  #items .nm {height:36px;font-size:16px}
+  #items .card>.r {margin:0}
+  #items .photoSide {align-self:start}
+
+
+  #items .card>.mut {grid-column:1;grid-row:3;justify-self:start}
+  #items .card>.x {grid-column:2;grid-row:3;justify-self:end;min-height:30px;margin-top:8px}
+  .bar {padding-block:9px;border-radius:14px 14px 0 0}
+  .btn {font-size:15px;min-height:42px}
+  #sh>*,#mv>.card,#pvw>.ct,.pb {width:100%;max-width:720px;margin-inline:auto}
+  #pc {align-items:center}
+  #pc canvas {flex:none;max-width:min(100%,720px,calc((100dvh - 160px)*0.707))}
+}
+
+
+
+#items .sl.fileOver{outline:3px solid #009d84;outline-offset:2px;background:#d2f6ed;color:#07554b}
+#items .sl.fileOver img{opacity:.45}
+@media(hover:hover) and (pointer:fine){
+ #items .photoSide .lb::after{content:" · ลากไฟล์รูปมาวางได้";font-size:12px;color:var(--mut);font-weight:400}
+}
+#mv {overflow:auto} #mv .card{margin-block:auto} #mvd{min-width:0;color-scheme:inherit} #mv button:disabled{opacity:.5} #mvb,#mv button{cursor:pointer}
 </style></head><body>
 <header><input id="bld" aria-label="ชื่ออาคาร"><div class="dt"><button id="pv" aria-label="วันก่อนหน้า">‹</button><label class="dw"><b id="dl"></b><span aria-hidden="true">✎</span><input id="dp" type="date" aria-label="เลือกวันที่"></label><button id="nx" aria-label="วันถัดไป">›</button></div><div id="st" class="mut"></div></header>
-<main><div id="co"></div><div id="items" style="display:contents"></div><button id="add" class="btn o">+ เพิ่มงาน</button><label id="mvb" class="btn s" style="display:flex;align-items:center;justify-content:center;position:relative">ย้ายรายงานนี้ไปวันที่อื่น<input id="mvd" type="date" aria-label="เลือกวันที่ปลายทาง" style="position:absolute;inset:0;width:100%;height:100%;opacity:0"></label></main>
+<main><div id="co"></div><div id="items" style="display:contents"></div><button id="add" class="btn o">+ เพิ่มงาน</button><button type="button" id="mvb" class="btn s">ย้ายรายงานนี้ไปวันที่อื่น</button></main>
 <div class="bar"><button id="exp" class="btn">ดูตัวอย่าง / ส่งออกรายงาน</button></div>
 <div id="cam" class="ov" hidden><div class="ct"><button id="cx" aria-label="ปิดกล้อง">✕</button><div><b id="ct1"></b><div id="ct2" class="mut"></div></div><button id="cg">แอปกล้อง</button></div>
 <div id="stage"><video id="vd" playsinline muted autoplay></video><img id="gh" alt="" hidden><div id="msg" hidden>เปิดกล้องในหน้านี้ไม่ได้<br>กด "แอปกล้อง" ด้านบน หรือ "คลังรูป" ด้านล่างเพื่อเพิ่มรูปแทน</div></div>
 <div class="cc"><div id="orow"><span>ความจาง Before</span><input id="op" type="range" min="0" max="100" value="55" aria-label="ความจางของ Before"></div><div class="sr"><button id="gal">คลังรูป</button><button id="shot" aria-label="ถ่ายรูป"></button><button id="hold">แตะค้างดู Before</button></div></div></div>
 <div id="pvw" class="ov l" hidden><div class="ct"><button id="px" aria-label="ปิด">✕</button><b>ตัวอย่างรายงาน</b><span style="width:44px"></span></div><div id="pc"></div><div class="pb"><button id="spng" class="btn s">บันทึก PNG</button><button id="spdf" class="btn">บันทึก PDF</button><button id="shr" class="btn s">แชร์</button></div></div>
-<div id="mv" class="ov l" hidden style="justify-content:center;padding:24px"><div class="card"><b id="mvt" style="font-size:18px"></b><p id="mvp" class="mut" style="font-size:14px"></p><button id="mvok" class="btn">ย้ายเลย</button><button id="mvno" class="btn s" style="margin-top:8px">ยกเลิก</button></div></div>
+<div id="mv" class="ov l" hidden style="justify-content:center;padding:24px"><div class="card"><b id="mvt" style="font-size:18px">ย้ายรายงานไปวันที่อื่น</b><label for="mvd" style="display:block;margin:16px 0 6px">วันที่ปลายทาง</label><input id="mvd" class="nm" type="date" required><p aria-live="polite" id="mvp" class="mut" style="font-size:14px"></p><button id="mvok" class="btn">ย้ายเลย</button><button id="mvno" class="btn s" style="margin-top:8px">ยกเลิก</button></div></div>
 <datalist id="nl"></datalist>
 <div id="sh" class="ov l" hidden><div class="ct"><button id="shx" aria-label="ปิด">✕</button><b>เพิ่มงาน</b><span style="width:44px"></span></div><div style="padding:0 16px"><input id="sq" class="nm" placeholder="พิมพ์ชื่องานใหม่ หรือเลือกจากประวัติ" aria-label="ชื่องาน"><button id="sadd" class="btn" style="margin-top:8px">+ เพิ่มงานนี้</button></div><div class="lb" style="padding:14px 16px 0">ประวัติงานที่เคยพิมพ์</div><div id="hl" style="flex:1;overflow:auto;padding:8px 16px 16px;display:flex;flex-direction:column;gap:8px"></div></div>
 <div id="toast" role="status" hidden></div>
@@ -87,7 +141,7 @@ const save=()=>put('r:'+day,R);
 async function load(){R=await get('r:'+day)||{building:(await get('bld'))||'อาคาร A',items:[]};let ch=0;R.items.forEach(i=>{const t=(i.name||'').trim();if(t&&t!=='งานใหม่'&&!H.some(h=>h.t===t)){H.push({t,n:i.n});ch=1}});if(ch){put('names',H);fillDL()}render()}
 function itemHTML(it,i){const k=need(it.n);
  const side=(s,l)=>{const c=it[s].slice(0,k).filter(Boolean).length;
-  return `<div style="margin-top:10px"><div class="r" style="margin:0"><span class="lb">${l}</span><span class="chip ${c>=k?'ok':'wn'}">${c}/${k}</span></div><div class="sg">${Array.from({length:k},(_,j)=>`<button class="sl ${it[s][j]?'f':''}" data-i="${i}" data-k="${s}" data-j="${j}" aria-label="${l} รูปที่ ${j+1}">${it[s][j]?`<img src="${it[s][j]}" alt="">`:j+1}</button>`).join('')}</div></div>`};
+  return `<div class="photoSide" style="margin-top:10px"><div class="r" style="margin:0"><span class="lb">${l}</span><span class="chip ${c>=k?'ok':'wn'}">${c}/${k}</span></div><div class="sg">${Array.from({length:k},(_,j)=>`<button class="sl ${it[s][j]?'f':''}" data-i="${i}" data-k="${s}" data-j="${j}" aria-label="${l} รูปที่ ${j+1}">${it[s][j]?`<img src="${it[s][j]}" alt="">`:j+1}</button>`).join('')}</div></div>`};
  return `<section class="card"><input class="nm" list="nl" data-i="${i}" value="${esc(it.name)}" aria-label="ชื่องาน"><div class="r"><div class="n"><button data-act="m" data-i="${i}" aria-label="ลดจำนวนคน">−</button><b>${it.n} คน</b><button data-act="p" data-i="${i}" aria-label="เพิ่มจำนวนคน">+</button></div><span class="mut">2 คน = 1 รูป · ใช้ ${k} รูป</span></div>${side('b','Before')}${side('a','After')}${[it.b,it.a].some(row=>row.slice(0,k).some(Boolean))?'<div class="mut" style="margin-top:8px">ลากรูปเพื่อย้ายหรือสลับช่องในงานนี้ · แตะเพื่อถ่ายใหม่</div>':''}<button class="x" data-act="x" data-i="${i}">ลบงานนี้</button></section>`}
 function render(){$('#bld').value=R.building;$('#dl').textContent=thai(day);$('#dp').value=day;$('#mvb').hidden=!R.items.length;
  let w=0,p=0;R.items.forEach(i=>{w+=i.n;p+=need(i.n)});$('#st').textContent=`${R.items.length} งาน · ${w} คน · ${p} รูป/ฝั่ง`;
@@ -194,18 +248,131 @@ $('#shot').onclick=async()=>{const v=$('#vd');if(!v.videoWidth)return;const it=R
  if(nx<0){closeCam();toast('ครบทุกช่องแล้ว')}else{C.j=nx;setCam()}};
 const pick=(cap,multi,cb)=>{document.querySelectorAll('.pk').forEach(e=>e.remove());const f=document.createElement('input');f.type='file';f.accept='image/*';f.className='pk';if(cap)f.capture='environment';f.multiple=!!multi;f.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.append(f);f.onchange=async()=>{const fl=[...f.files];f.remove();if(fl.length)await cb(fl)};f.click()};
 const fromFile=x=>new Promise((ok,no)=>{const u=URL.createObjectURL(x),m=new Image();m.onload=()=>{URL.revokeObjectURL(u);ok(shrink(m,m.naturalWidth,m.naturalHeight))};m.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};m.src=u});
+(()=>{
+ let hover;
+ const files=e=>Array.from(e.dataTransfer?.types||[]).includes('Files');
+ function mark(slot){
+   if(slot===hover)return;
+   hover?.classList.remove('fileOver');
+   hover=slot;
+   hover?.classList.add('fileOver');
+ }
+ function target(e){
+   return e.target.closest?.('#items .sl');
+ }
+ for(const type of ['dragenter','dragover'])document.addEventListener(type,e=>{
+   if(!files(e))return;
+   e.preventDefault();
+   const slot=target(e);
+   mark(slot);
+   e.dataTransfer.dropEffect=slot?'copy':'none';
+ });
+ document.addEventListener('dragleave',e=>{
+   if(e.target===hover || !e.relatedTarget)mark(null);
+ });
+ window.addEventListener('blur',()=>mark(null));
+ document.addEventListener('drop',async e=>{
+   mark(null);
+   if(!files(e))return;
+   e.preventDefault();
+   const slot=target(e);
+   if(!slot)return;
+   const list=Array.from(e.dataTransfer.files);
+   const {i,k,j}=slot.dataset,item=R.items[i],row=item[k],start=+j,date=day;
+   const positions=[start];
+   for(let n=start+1;n<need(item.n);n++)if(!row[n])positions.push(n);
+   const original=row[start],images=[];
+   for(const file of list){
+     if(images.length===positions.length)break;
+     if(file.type && !file.type.startsWith('image/'))continue;
+     try{images.push(await fromFile(file))}catch{}
+   }
+   if(!images.length)return toast('อ่านรูปไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG');
+   if(day!==date || R.items[i]!==item || row[start]!==original ||
+      positions.slice(0,images.length).some(n=>n>=need(item.n)||(n!==start && row[n])))
+     return toast('ช่องรูปเปลี่ยนไป กรุณาลากรูปมาวางใหม่');
+   if(original && !confirm('แทนที่รูป '+(k==='b'?'Before':'After')+' ช่องที่ '+(start+1)+' ด้วยรูปใหม่หรือไม่?'))return;
+   images.forEach((image,n)=>row[positions[n]]=image);
+   const saved=await save();
+   render();
+   if(saved===null)return toast('บันทึกรูปไม่สำเร็จ ตรวจสอบพื้นที่ว่างในเบราว์เซอร์');
+   const skipped=list.length-images.length;
+   toast('ใส่รูปแล้ว '+images.length+' รูป'+(skipped?' · ข้าม '+skipped+' ไฟล์ (ช่องไม่พอหรืออ่านไม่ได้)':''));
+ });
+})();
+
 $('#cg').onclick=()=>pick(true,false,async fl=>{try{R.items[C.i][C.k][C.j]=await fromFile(fl[0])}catch(e){return toast('อ่านรูปนี้ไม่ได้ ลองเลือกรูปอื่น')}await save();render();closeCam();toast('บันทึกรูปแล้ว')});
 $('#gal').onclick=()=>pick(false,true,async fl=>{const it=R.items[C.i],n=need(it.n),k=C.k,ord=[];for(let u=C.j;u<n;u++)ord.push(u);
  let c=0,bad=0;for(const x of fl){if(c>=ord.length)break;try{it[k][ord[c]]=await fromFile(x);c++}catch(e){bad++}}
  await save();render();closeCam();const ex=fl.length-c-bad;toast(c?`เพิ่มรูป ${c} รูปแล้ว`+(ex>0?` (อีก ${ex} รูปเกินจำนวนช่อง)`:''):'อ่านรูปไม่ได้ ลองเลือกรูปอื่น')});
-const del=k=>db?tx('readwrite',s=>s.delete(k)):(delete mem[k],Promise.resolve());let MV=null;
-$('#mvd').onchange=async e=>{const t=e.target.value;e.target.value='';if(!t)return;if(t===day)return toast('เลือกวันที่เดียวกับวันที่ที่เปิดอยู่');
- const T=await get('r:'+t),n=T?T.items.length:0,ph=R.items.reduce((s,i)=>s+i.b.filter(Boolean).length+i.a.filter(Boolean).length,0);MV=t;
- $('#mvt').textContent=`ย้ายรายงานไปวันที่ ${thai(t)}?`;
- $('#mvp').textContent=`จะย้าย ${R.items.length} งาน (${ph} รูป) จากวันที่ ${thai(day)} ไปวันที่ ${thai(t)}`+(n?` ซึ่งมีรายงานอยู่แล้ว ${n} งาน งานที่ย้ายจะต่อท้าย ไม่ทับของเดิม`:'')+' วันที่เดิมจะว่างหลังย้าย';$('#mv').hidden=false};
-$('#mvno').onclick=()=>$('#mv').hidden=true;
-$('#mvok').onclick=async()=>{const T=(await get('r:'+MV))||{building:R.building,items:[]};T.items.push(...R.items);await put('r:'+MV,T);await del('r:'+day);
- $('#mv').hidden=true;day=MV;await load();toast('ย้ายรายงานมาวันที่ '+thai(day)+' แล้ว')};
+let moving=false;
+const dateField=$('#mvd'),moveOK=$('#mvok'),moveCancel=$('#mvno');
+async function describeMove(){
+ const to=dateField.value;
+ moveOK.disabled=true;
+ if(!to || to===day || !dateField.validity.valid){
+   $('#mvp').textContent=to===day?'กรุณาเลือกวันที่ต่างจากวันเดิม':'เลือกวันที่ปลายทางเพื่อดูรายละเอียดก่อนย้าย';
+   return;
+ }
+ const dest=await get('r:'+to);
+ if(to!==dateField.value || moving)return;
+ const n=dest?.items.length||0;
+ const count=R.items.reduce((s,i)=>s+i.b.filter(Boolean).length+i.a.filter(Boolean).length,0);
+ $('#mvp').textContent='ย้าย '+R.items.length+' งาน ('+count+' รูป) จาก '+thai(day)+' ไป '+thai(to)+(n?' โดยต่อท้าย '+n+' งานเดิมที่ปลายทาง':'')+' หลังย้าย วันที่เดิมจะว่าง';
+ moveOK.disabled=false;
+}
+$('#mvb').onclick=()=>{
+ $('#mv').hidden=false;
+ dateField.value=day;
+ describeMove();
+ dateField.focus();
+ try{dateField.showPicker?.()}catch{}
+};
+dateField.oninput=describeMove;
+dateField.onchange=describeMove;
+moveCancel.onclick=()=>{if(!moving)$('#mv').hidden=true};
+function transfer(from,to,report){
+ const src='r:'+from,dst='r:'+to;
+ function merge(existing){
+   const result=existing||{building:report.building,items:[]};
+   return {...result,items:result.items.concat(report.items)};
+ }
+ if(!db){
+   mem[dst]=merge(mem[dst]);
+   delete mem[src];
+   return Promise.resolve();
+ }
+ return new Promise((resolve,reject)=>{
+   const transaction=db.transaction('kv','readwrite');
+   transaction.oncomplete=()=>resolve();
+   transaction.onabort=()=>reject(transaction.error);
+   const store=transaction.objectStore('kv');
+   const read=store.get(dst);
+   read.onsuccess=()=>{
+     store.put(merge(read.result),dst);
+     store.delete(src);
+   };
+ });
+}
+moveOK.onclick=async()=>{
+ const to=dateField.value;
+ if(moving || !to || to===day || moveOK.disabled || !R.items.length)return;
+ moving=moveOK.disabled=moveCancel.disabled=dateField.disabled=true;
+ try{
+   await transfer(day,to,R);
+ }catch{
+   $('#mvp').textContent='ย้ายไม่สำเร็จ ข้อมูลวันเดิมยังอยู่ กรุณาตรวจสอบพื้นที่ว่างแล้วลองใหม่';
+   moveOK.disabled=false;
+   return;
+ }finally{
+   moving=moveCancel.disabled=dateField.disabled=false;
+ }
+ $('#mv').hidden=true;
+ day=to;
+ await load();
+ toast('ย้ายรายงานมาวันที่ '+thai(day)+' แล้ว');
+};
+
 const L=s=>new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=s});
 async function build(){await Promise.all(['700 40px','400 30px'].map(f=>document.fonts.load(f+' "Noto Sans Thai"','ก')));
  const W=1240,H=1754,M=90,CW=480,TW=240,TH=180,T='Before After '+R.building,pages=[];let g,y;
